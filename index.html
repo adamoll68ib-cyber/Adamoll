@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body { margin: 0; overflow: hidden; background: #111; font-family: sans-serif; text-align: center; }
+        canvas { display: block; background: #222; }
+        #skor { position: absolute; top: 10px; left: 10px; color: white; font-size: 24px; }
+    </style>
+</head>
+<body>
+    <div id="skor">Skor: 0</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const skorTabela = document.getElementById("skor");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let skor = 0;
+        let hedef = { x: 100, y: 100, r: 40 };
+
+        function hedefiTasila() {
+            hedef.x = Math.random() * (canvas.width - hedef.r * 2) + hedef.r;
+            hedef.y = Math.random() * (canvas.height - hedef.r * 2) + hedef.r;
+        }
+
+        function ciz() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Kırmızı Hedef Topu Çiz (Saf Matematiksel Çizim)
+            ctx.beginPath();
+            ctx.arc(hedef.x, hedef.y, hedef.r, 0, Math.PI * 2);
+            ctx.fillStyle = "#ff4757";
+            ctx.fill();
+            ctx.closePath();
+        }
+
+        canvas.addEventListener("touchstart", function(e) {
+            let dokunmaX = e.touches[0].clientX;
+            let dokunmaY = e.touches[0].clientY;
+
+            // Dokunulan yer ile topun merkezi arasındaki mesafeyi ölç (Pisagor teoremi)
+            let mesafe = Math.sqrt((dokunmaX - hedef.x)**2 + (dokunmaY - hedef.y)**2);
+
+            if (mesafe < hedef.r) {
+                skor++;
+                skorTabela.innerText = "Skor: " + skor;
+                hedefiTasila();
+                ciz();
+            }
+        });
+
+        hedefiTasila();
+        ciz();
+    </script>
+</body>
+</html>
